@@ -798,7 +798,7 @@ function submitPayment(id){const c=store.courses.find(x=>x.id===id);const amt=fe
  if(!name||!/^01[3-9]\d{8}$/.test(phone)){toast('নাম ও সঠিক মোবাইল নম্বর দিন');return}
  let method='ফ্রি',trx='',from='',amount=0;
  if(amt!==0){method=$('payMethod').value;trx=$('payTrx').value.trim();from=$('payFrom').value.trim();amount=+$('payAmount').value||(amt>0?amt:0);if(!amount){toast('পেমেন্টের পরিমাণ লিখুন');return}
-  if(!trx){toast('Transaction ID (TrxID) দিন');return}
+  if(!trx&&$(prefix+'Method').value!=='ক্যাশ'){toast('Transaction ID (TrxID) দিন (ক্যাশ হলে লাগবে না)');return}
   if(store.payments.find(p=>p.trx&&p.trx.toLowerCase()===trx.toLowerCase())){toast('এই TrxID আগেই জমা হয়েছে');return}}
  const pay={id:'pay'+Date.now(),courseId:id,name,phone,method,from,trx,amount,status:amt===0?'verified':'pending',at:Date.now()};
  store.payments.push(pay);
@@ -806,13 +806,31 @@ function submitPayment(id){const c=store.courses.find(x=>x.id===id);const amt=fe
  if(amt===0)store.sales.push({id:'s'+Date.now(),courseId:id,student:name,amount:0,share:store.paySettings.share||70,method:'ফ্রি',at:Date.now()});
  saveStore();renderCourses();
  $('modalBody').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:52px">✅</div><h3 style="color:var(--green2)">${amt===0?'ভর্তি নিশ্চিত হয়েছে!':'পেমেন্ট জমা হয়েছে!'}</h3><p>${amt===0?'আলহামদুলিল্লাহ, আপনি ভর্তি হয়ে গেছেন।':'আলহামদুলিল্লাহ। যাচাইয়ের পর আপনার ভর্তি নিশ্চিত করা হবে, ইনশাআল্লাহ।'}<br>কোর্স: <b>${c.title}</b>${trx?'<br>TrxID: <b>'+trx+'</b>':''}</p><button class="btn gold" onclick="document.getElementById('courseModal').classList.remove('on')">ঠিক আছে</button></div>`;
- window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। DeenShikha পেমেন্ট:\nকোর্স: ${c.title}\nনাম: ${name}\nমোবাইল: ${phone}\nমাধ্যম: ${method}\nপরিমাণ: ${amount} টাকা\nTrxID: ${trx||'ফ্রি'}`),'_blank')}
+ window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। DeenShikha পেমেন্ট:\nকোর্স: ${c.title}\nশিক্ষক: ${instName(c.instructor)}\nনাম: ${name}\nমোবাইল: ${phone}\nমাধ্যম: ${method}\nপ্রেরক নম্বর: ${from||'—'}\nপরিমাণ: ${amount} টাকা\nTrxID: ${trx||'ফ্রি'}`),'_blank')}
 function verifyPayment(id){const p=store.payments.find(x=>x.id===id);if(!p||p.status==='verified')return;p.status='verified';
  store.sales.push({id:'s'+Date.now(),courseId:p.courseId,student:p.name,amount:p.amount,share:store.paySettings.share||70,method:p.method,at:Date.now()});
  store.ledger.push({id:'l'+Date.now(),type:'income',amount:p.amount,note:'কোর্স ফি: '+p.name,at:Date.now()});
  p.enrolled=true;const en=store.enrollments.find(e=>e.phone===p.phone&&e.status==='পেমেন্ট যাচাই বাকি');if(en)en.status='ভর্তি হয়েছে ✓';
  saveStore();renderDash();renderCourses();toast('পেমেন্ট যাচাই হয়েছে — ছাত্র কোর্সে যোগ হয়েছেন ✓')}
 function rejectPayment(id){const p=store.payments.find(x=>x.id===id);if(p)p.status='rejected';saveStore();renderDash();toast('পেমেন্ট বাতিল করা হয়েছে')}
+function manualPayForm(prefix,courses){return `<details style="margin:10px 0;border:1px solid #e3d9c2;border-radius:12px;padding:12px"><summary style="cursor:pointer;font-weight:700;color:var(--green2)">➕ WhatsApp-এ পাওয়া পেমেন্ট হাতে যোগ করুন</summary>
+<p style="color:var(--mut);margin:8px 0">ছাত্র অন্য ফোন থেকে পেমেন্ট করলে তাঁর তথ্য WhatsApp-এ আসবে। সেই তথ্য এখানে বসালেই পেমেন্টটি যাচাই বাকি তালিকায় উঠবে; তারপর ✓ যাচাই করুন চাপলেই ছাত্র কোর্সে যোগ হবেন ও হিসাব খাতায় টাকা উঠবে।</p>
+<div class="grid2"><div class="field"><label>কোর্স</label><select id="${prefix}Course">${courses.map(c=>`<option value="${c.id}">${c.title} — ${instName(c.instructor)}</option>`).join('')}</select></div>
+<div class="field"><label>ছাত্রের নাম *</label><input id="${prefix}Name"></div></div>
+<div class="grid2"><div class="field"><label>মোবাইল *</label><input id="${prefix}Phone" inputmode="tel"></div>
+<div class="field"><label>পরিমাণ (টাকা) *</label><input id="${prefix}Amount" type="number" min="1"></div></div>
+<div class="grid2"><div class="field"><label>মাধ্যম</label><select id="${prefix}Method"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>ব্যাংক</option><option>ক্যাশ</option><option>অন্যান্য</option></select></div>
+<div class="field"><label>প্রেরক নম্বর</label><input id="${prefix}From" inputmode="tel"></div></div>
+<div class="field"><label>Transaction ID (TrxID) *</label><input id="${prefix}Trx"></div>
+<button class="btn gold" onclick="addManualPayment('${prefix}')">পেমেন্ট যোগ করুন</button></details>`}
+function addManualPayment(prefix){const courseId=$(prefix+'Course').value,name=$(prefix+'Name').value.trim(),phone=$(prefix+'Phone').value.trim(),amount=+$(prefix+'Amount').value,trx=$(prefix+'Trx').value.trim();
+ if(!name||!phone){toast('ছাত্রের নাম ও মোবাইল দিন');return}
+ if(!amount){toast('পেমেন্টের পরিমাণ লিখুন');return}
+ if(!trx&&$(prefix+'Method').value!=='ক্যাশ'){toast('Transaction ID (TrxID) দিন (ক্যাশ হলে লাগবে না)');return}
+ if(store.payments.find(p=>p.trx&&p.trx.toLowerCase()===trx.toLowerCase())){toast('এই TrxID আগেই জমা হয়েছে');return}
+ store.payments.push({id:'pay'+Date.now(),courseId,name,phone,method:$(prefix+'Method').value,from:$(prefix+'From').value.trim(),trx,amount,status:'pending',at:Date.now()});
+ store.enrollments.push({id:'enr-'+Date.now(),name,phone,course:(store.courses.find(c=>c.id===courseId)||{}).title||'',status:'পেমেন্ট যাচাই বাকি',at:new Date().toISOString()});
+ saveStore();renderDash();toast('পেমেন্ট যোগ হয়েছে — এবার ✓ যাচাই করুন চাপুন')}
 function exportPayments(){const rows=[['তারিখ','ছাত্র','মোবাইল','কোর্স','শিক্ষক','মাধ্যম','প্রেরক নম্বর','TrxID','পরিমাণ','অবস্থা']];
  store.payments.forEach(p=>{const c=store.courses.find(x=>x.id===p.courseId);rows.push([new Date(p.at).toLocaleDateString('en-GB'),p.name,p.phone,c?c.title:'',c?instName(c.instructor):'',p.method,p.from||'',p.trx||'',p.amount,p.status])});
  const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
@@ -983,7 +1001,7 @@ function adminExtra(){
  const _pv=store.payments.filter(p=>p.status==='verified'),_pp=store.payments.filter(p=>p.status==='pending');
  const _sum=a=>a.reduce((x,p)=>x+ +p.amount,0);
  const _methods=[...new Set(store.payments.map(p=>p.method))];
- h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 ছাত্রদের পেমেন্ট (${bn(_pp.length)} যাচাই বাকি)</h3>
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 ছাত্রদের পেমেন্ট (${bn(_pp.length)} যাচাই বাকি)</h3>${manualPayForm('mpA',store.courses)}
  <div class="stats" style="margin:10px 0">
  <div class="stat"><b>${money(_sum(_pv))}</b><span>মোট গৃহীত (${bn(_pv.length)}টি)</span></div>
  <div class="stat"><b>${money(_sum(_pp))}</b><span>যাচাই বাকি (${bn(_pp.length)}টি)</span></div>
@@ -1047,7 +1065,7 @@ function instructorExtra(myId){
  <button class="btn small" onclick="openProfile('${myId}')">আমার প্রোফাইল দেখুন</button></div>`;
  const myPayments=(store.payments||[]).filter(p=>myCourses.some(c=>c.id===p.courseId));
  const myStudents=myPayments.filter(p=>p.status==='verified');
- return profileForm+`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 আমার কোর্সের পেমেন্ট (${bn(myPayments.filter(p=>p.status==='pending').length)} যাচাই বাকি)</h3>`+
+ return profileForm+`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 আমার কোর্সের পেমেন্ট (${bn(myPayments.filter(p=>p.status==='pending').length)} যাচাই বাকি)</h3>`+manualPayForm('mpT',myCourses)+
  (myPayments.slice().reverse().map(p=>{const c=store.courses.find(x=>x.id===p.courseId);
   return `<div class="admin-row"><span><b>${money(p.amount)}</b> — ${c?c.title:''} <span class="status ${p.status==='verified'?'ok':''}">${p.status==='verified'?'ভর্তি হয়েছে ✓':p.status==='rejected'?'বাতিল':'যাচাই বাকি'}</span><br><small>${p.name} • ${p.phone} • ${p.method}${p.trx?' • TrxID: <b>'+p.trx+'</b>':''}</small></span>
   ${p.status==='pending'?`<span class="row"><button class="btn small" onclick="verifyPayment('${p.id}')">✓ যাচাই করে কোর্সে যোগ করুন</button><button class="btn small ghost" onclick="rejectPayment('${p.id}')">বাতিল</button></span>`:''}</div>`}).join('')||'<p style="color:var(--mut)">আপনার কোর্সে এখনো কোনো পেমেন্ট আসেনি।</p>')+
