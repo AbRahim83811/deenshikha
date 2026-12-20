@@ -523,7 +523,6 @@ body.big{font-size:18.5px}body.big p,body.big li{font-size:1.06em}
 <div class="field"><label>ইমেইল</label><input id="liEmail" type="email" placeholder="you@example.com"></div>
 <div class="field"><label>পাসওয়ার্ড</label><input id="liPass" type="password" placeholder="••••••••"></div>
 <button class="btn" onclick="doLogin()">লগইন করুন</button>
-<p style="color:var(--mut);font-size:14px;margin-top:12px">পরীক্ষামূলক অ্যাডমিন লগইন: <b>admin@deenshikha</b> / <b>admin123</b> — সার্ভার-ভিত্তিক লগইন চালু হলে এটি বদলে যাবে।</p>
 </div>
 <div class="panel-box" id="tab-register">
 <div class="field"><label>পূর্ণ নাম *</label><input id="rgName" placeholder="যেমন: মাওলানা …"></div>
@@ -685,7 +684,7 @@ const name=$('fName').value.trim(),phone=$('fPhone').value.trim();
 if(name.length<3){toast('শিক্ষার্থীর পূর্ণ নাম লিখুন');return false}
 if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,''))){toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)');return false}
 const msg=`আসসালামু আলাইকুম। আমি DeenShikha-তে ভর্তি হতে চাই।\n\nনাম: ${name}\nমোবাইল: ${phone}\nকোর্স: ${$('fCourse').value}\nকার জন্য: ${$('fWho').value}\nবর্তমান অবস্থা: ${$('fLevel').value}\nসুবিধাজনক সময়: ${$('fTime').value||'জানানো হয়নি'}${validCoupon?`\nকুপন: ${validCoupon.code} (${bn(validCoupon.percent)}% ছাড়)`:''}`;
-try{store.enrollments=store.enrollments||[];store.enrollments.push({id:'enr-'+Date.now(),name,phone,course:$('fCourse').value,who:$('fWho').value,level:$('fLevel').value,time:$('fTime').value,status:'new',at:new Date().toISOString()});saveStore()}catch(e){}
+try{store.enrollments=store.enrollments||[];store.payments=store.payments||[];store.paySettings=store.paySettings||{bkash:'01977783811',nagad:'01977783811',rocket:'',bank:'',share:70};store.enrollments.push({id:'enr-'+Date.now(),name,phone,course:$('fCourse').value,who:$('fWho').value,level:$('fLevel').value,time:$('fTime').value,status:'new',at:new Date().toISOString()});saveStore()}catch(e){}
 window.open('https://wa.me/8801977783811?text='+encodeURIComponent(msg),'_blank');
 toast('WhatsApp খুলছে — Send চাপলেই আবেদন পৌঁছে যাবে ✓');return false}
 
@@ -727,7 +726,7 @@ const seedCourses=[
 let store=JSON.parse(localStorage.getItem('deenshikha-store')||'null');
 if(store){seedInstructors.forEach(x=>{if(!store.instructors.find(y=>y.id===x.id))store.instructors.push(x)});seedCourses.forEach(x=>{const y=store.courses.find(z=>z.id===x.id);if(!y)store.courses.push(x);else if(x.img&&!y.img){y.img=x.img}});saveStore()}
 if(!store){store={instructors:seedInstructors,courses:seedCourses,accounts:[{email:'admin@deenshikha',pass:'admin123',role:'admin',name:'আবদুর রহিম (অ্যাডমিন)'}]};saveStore()}
-store.articles=store.articles||[{id:'a1',title:'হরফ চেনার সহজ উপায়',body:'আরবি হরফ ২৮টি। প্রথমে আকৃতি অনুযায়ী দল ভাগ করে শিখুন — যেমন ب ت ث একই আকৃতি, শুধু নুকতার পার্থক্য। প্রতিদিন ৫টি করে হরফ মাখরাজসহ পড়লে এক সপ্তাহেই সব হরফ চেনা হয়ে যাবে, ইনশাআল্লাহ।'},{id:'a2',title:'কুরআনের সবচেয়ে বেশি ব্যবহৃত শব্দ',body:'কুরআনে কিছু শব্দ বারবার এসেছে — যেমন ٱللَّه، رَبّ، قَالَ، كَانَ। মাত্র ১০০টি এমন শব্দ শিখলেই কুরআনের বড় একটি অংশের অর্থ আন্দাজ করা যায়। আমাদের শব্দ-কার্ড দিয়ে প্রতিদিন ৫টি করে শিখুন।'},{id:'a3',title:'সালাতের দোয়ার অর্থ জানা কেন জরুরি',body:'রুকুতে আমরা বলি سُبْحَانَ رَبِّيَ الْعَظِيم — অর্থ: আমার মহান রব পবিত্র। অর্থ বুঝে পড়লে সালাতে মনোযোগ ও খুশু বাড়ে। প্রাথমিক কোর্সের ৭ম মডিউলে সালাতের সব দোয়ার অর্থ শেখানো হয়।'}];store.assignments=store.assignments||[];store.reviews=store.reviews||[];store.coupons=store.coupons||[];store.announcement=store.announcement||'🌿 <b>ভর্তি চলছে</b> — দ্বীন শিখা প্ল্যাটফর্মে আজই আবেদন করুন';store.sales=store.sales||[];store.support=store.support||[];store.ledger=store.ledger||[];store.enrollments=store.enrollments||[];
+store.articles=store.articles||[{id:'a1',title:'হরফ চেনার সহজ উপায়',body:'আরবি হরফ ২৮টি। প্রথমে আকৃতি অনুযায়ী দল ভাগ করে শিখুন — যেমন ب ت ث একই আকৃতি, শুধু নুকতার পার্থক্য। প্রতিদিন ৫টি করে হরফ মাখরাজসহ পড়লে এক সপ্তাহেই সব হরফ চেনা হয়ে যাবে, ইনশাআল্লাহ।'},{id:'a2',title:'কুরআনের সবচেয়ে বেশি ব্যবহৃত শব্দ',body:'কুরআনে কিছু শব্দ বারবার এসেছে — যেমন ٱللَّه، رَبّ، قَالَ، كَانَ। মাত্র ১০০টি এমন শব্দ শিখলেই কুরআনের বড় একটি অংশের অর্থ আন্দাজ করা যায়। আমাদের শব্দ-কার্ড দিয়ে প্রতিদিন ৫টি করে শিখুন।'},{id:'a3',title:'সালাতের দোয়ার অর্থ জানা কেন জরুরি',body:'রুকুতে আমরা বলি سُبْحَانَ رَبِّيَ الْعَظِيم — অর্থ: আমার মহান রব পবিত্র। অর্থ বুঝে পড়লে সালাতে মনোযোগ ও খুশু বাড়ে। প্রাথমিক কোর্সের ৭ম মডিউলে সালাতের সব দোয়ার অর্থ শেখানো হয়।'}];store.assignments=store.assignments||[];store.reviews=store.reviews||[];store.coupons=store.coupons||[];store.announcement=store.announcement||'🌿 <b>ভর্তি চলছে</b> — দ্বীন শিখা প্ল্যাটফর্মে আজই আবেদন করুন';store.sales=store.sales||[];store.support=store.support||[];store.ledger=store.ledger||[];store.enrollments=store.enrollments||[];store.payments=store.payments||[];store.paySettings=store.paySettings||{bkash:'01977783811',nagad:'01977783811',rocket:'',bank:'',share:70};
 function saveStore(){localStorage.setItem('deenshikha-store',JSON.stringify(store))}
 const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 const courseSales=id=>store.sales.filter(x=>x.courseId===id);
@@ -774,9 +773,77 @@ function openCourse(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
  <div class="field"><label>মোবাইল</label><input id="asPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div>
  <div class="field"><label>আপনার উত্তর / কাজ</label><textarea id="asText" rows="3" placeholder="শিক্ষকের দেওয়া কাজটি এখানে লিখুন"></textarea></div>
  <button class="btn small gold" onclick="submitAssignment('${c.id}')">অ্যাসাইনমেন্ট জমা দিন</button>
+ ${c.status==='published'?`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন — ${c.fee}</button>`:''}
  ${c.status==='published'?`<button class="btn gold" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")}')">এই কোর্সে ভর্তি হোন</button>`:`<button class="btn ghost" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")} (শীঘ্রই)')">আগ্রহ জানিয়ে রাখুন</button>`}`;
  $('courseModal').classList.add('on')}
 function enrollCourse(t){$('courseModal').classList.remove('on');const sel=$('fCourse');[...sel.options].forEach(o=>{if(o.text===t)sel.value=o.text});document.getElementById('enroll').scrollIntoView({behavior:'smooth'});toast('কোর্সটি ফর্মে বসিয়ে দিয়েছি ✓')}
+
+function feeAmount(c){if(!c)return 0;if(/ফ্রি|free/i.test(c.fee||''))return 0;const m=(c.fee||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').match(/\d+/);return m?+m[0]:-1}
+function openPay(id){const c=store.courses.find(x=>x.id===id);if(!c)return;const amt=feeAmount(c);const ps=store.paySettings;
+ const methods=[['বিকাশ (bKash)',ps.bkash],['নগদ (Nagad)',ps.nagad],['রকেট (Rocket)',ps.rocket],['ব্যাংক',ps.bank]].filter(x=>x[1]);
+ $('modalBody').innerHTML=`<h3 style="font-size:24px;color:var(--green2);text-align:center">💳 পেমেন্ট করে ভর্তি হোন</h3>
+ <p style="text-align:center"><b>${c.title}</b><br>ফি: <b>${c.fee}</b></p>
+ ${amt===0?'<p style="text-align:center;color:var(--green)">এই কোর্সটি ফ্রি — নিচে তথ্য দিয়ে ভর্তি নিশ্চিত করুন।</p>':`<div class="admin-row" style="display:block"><b>পেমেন্টের নিয়ম:</b><br>১) নিচের যেকোনো নম্বরে <b>${amt>0?money(amt):'কোর্সের ফি'}</b> Send Money করুন<br>২) তারপর আপনার তথ্য ও Transaction ID (TrxID) দিয়ে জমা দিন<br>৩) যাচাইয়ের পর ভর্তি নিশ্চিত হবে, ইনশাআল্লাহ<br><br>${methods.map(m=>`📱 <b>${m[0]}:</b> <span style="font-size:18px">${m[1]}</span>`).join('<br>')||'পেমেন্ট নম্বর শীঘ্রই জানানো হবে — WhatsApp করুন।'}</div>`}
+ <div class="field" style="margin-top:14px"><label>আপনার নাম *</label><input id="payName"></div>
+ <div class="field"><label>মোবাইল নম্বর *</label><input id="payPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+ ${amt!==0?`<div class="field"><label>পেমেন্ট মাধ্যম</label><select id="payMethod">${methods.map(m=>`<option>${m[0]}</option>`).join('')}<option>অন্যান্য</option></select></div>
+ <div class="field"><label>যে নম্বর থেকে পাঠিয়েছেন</label><input id="payFrom" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+ <div class="field"><label>Transaction ID (TrxID) *</label><input id="payTrx" placeholder="যেমন: 9HX7K2LMNP"></div>
+ <div class="field"><label>পরিমাণ (টাকা)</label><input id="payAmount" type="number" value="${amt>0?amt:''}" placeholder="ফির পরিমাণ লিখুন"></div>`:''}
+ <button class="btn gold" style="width:100%" onclick="submitPayment('${c.id}')">${amt===0?'ফ্রি ভর্তি নিশ্চিত করুন':'পেমেন্ট জমা দিন'}</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="openCourse('${c.id}')">← কোর্সে ফিরে যান</button>`;
+ $('courseModal').classList.add('on')}
+function submitPayment(id){const c=store.courses.find(x=>x.id===id);const amt=feeAmount(c);
+ const name=$('payName').value.trim(),phone=$('payPhone').value.trim();
+ if(!name||!/^01[3-9]\d{8}$/.test(phone)){toast('নাম ও সঠিক মোবাইল নম্বর দিন');return}
+ let method='ফ্রি',trx='',from='',amount=0;
+ if(amt!==0){method=$('payMethod').value;trx=$('payTrx').value.trim();from=$('payFrom').value.trim();amount=+$('payAmount').value||(amt>0?amt:0);if(!amount){toast('পেমেন্টের পরিমাণ লিখুন');return}
+  if(!trx){toast('Transaction ID (TrxID) দিন');return}
+  if(store.payments.find(p=>p.trx&&p.trx.toLowerCase()===trx.toLowerCase())){toast('এই TrxID আগেই জমা হয়েছে');return}}
+ const pay={id:'pay'+Date.now(),courseId:id,name,phone,method,from,trx,amount,status:amt===0?'verified':'pending',at:Date.now()};
+ store.payments.push(pay);
+ store.enrollments.push({id:'en'+Date.now(),course:c.title,name,phone,level:'পেমেন্ট: '+method,status:amt===0?'ভর্তি হয়েছে':'পেমেন্ট যাচাই বাকি',at:Date.now()});
+ if(amt===0)store.sales.push({id:'s'+Date.now(),courseId:id,student:name,amount:0,share:store.paySettings.share||70,method:'ফ্রি',at:Date.now()});
+ saveStore();renderCourses();
+ $('modalBody').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:52px">✅</div><h3 style="color:var(--green2)">${amt===0?'ভর্তি নিশ্চিত হয়েছে!':'পেমেন্ট জমা হয়েছে!'}</h3><p>${amt===0?'আলহামদুলিল্লাহ, আপনি ভর্তি হয়ে গেছেন।':'আলহামদুলিল্লাহ। যাচাইয়ের পর আপনার ভর্তি নিশ্চিত করা হবে, ইনশাআল্লাহ।'}<br>কোর্স: <b>${c.title}</b>${trx?'<br>TrxID: <b>'+trx+'</b>':''}</p><button class="btn gold" onclick="document.getElementById('courseModal').classList.remove('on')">ঠিক আছে</button></div>`;
+ window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। DeenShikha পেমেন্ট:\nকোর্স: ${c.title}\nনাম: ${name}\nমোবাইল: ${phone}\nমাধ্যম: ${method}\nপরিমাণ: ${amount} টাকা\nTrxID: ${trx||'ফ্রি'}`),'_blank')}
+function verifyPayment(id){const p=store.payments.find(x=>x.id===id);if(!p||p.status==='verified')return;p.status='verified';
+ store.sales.push({id:'s'+Date.now(),courseId:p.courseId,student:p.name,amount:p.amount,share:store.paySettings.share||70,method:p.method,at:Date.now()});
+ store.ledger.push({id:'l'+Date.now(),type:'income',amount:p.amount,note:'কোর্স ফি: '+p.name,at:Date.now()});
+ p.enrolled=true;const en=store.enrollments.find(e=>e.phone===p.phone&&e.status==='পেমেন্ট যাচাই বাকি');if(en)en.status='ভর্তি হয়েছে ✓';
+ saveStore();renderDash();renderCourses();toast('পেমেন্ট যাচাই হয়েছে — ছাত্র কোর্সে যোগ হয়েছেন ✓')}
+function rejectPayment(id){const p=store.payments.find(x=>x.id===id);if(p)p.status='rejected';saveStore();renderDash();toast('পেমেন্ট বাতিল করা হয়েছে')}
+function exportPayments(){const rows=[['তারিখ','ছাত্র','মোবাইল','কোর্স','শিক্ষক','মাধ্যম','প্রেরক নম্বর','TrxID','পরিমাণ','অবস্থা']];
+ store.payments.forEach(p=>{const c=store.courses.find(x=>x.id===p.courseId);rows.push([new Date(p.at).toLocaleDateString('en-GB'),p.name,p.phone,c?c.title:'',c?instName(c.instructor):'',p.method,p.from||'',p.trx||'',p.amount,p.status])});
+ const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='payments.csv';a.click();toast('পেমেন্টের হিসাব ডাউনলোড হয়েছে ✓')}
+function savePaySettings(){store.paySettings={bkash:$('psBkash').value.trim(),nagad:$('psNagad').value.trim(),rocket:$('psRocket').value.trim(),bank:$('psBank').value.trim(),share:+$('psShare').value||70};saveStore();toast('পেমেন্ট নম্বর সংরক্ষিত হয়েছে ✓')}
+
+function openProfile(id){const i=store.instructors.find(x=>x.id===id);if(!i)return;
+ const courses=store.courses.filter(c=>c.instructor===id&&(c.status==='published'||c.status==='soon'));
+ const students=store.sales.filter(x=>courses.some(c=>c.id===x.courseId)).length;
+ const ratings=courses.flatMap(c=>store.reviews.filter(r=>r.courseId===c.id&&r.status==='approved'));
+ const avg=ratings.length?(ratings.reduce((a,r)=>a+r.stars,0)/ratings.length).toFixed(1):null;
+ $('modalBody').innerHTML=`<div style="text-align:center">${i.photo?`<img src="${i.photo}" alt="${i.name}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<div class="avatar" style="width:110px;height:110px;font-size:44px;margin:0 auto">${(i.name||'ع')[0]}</div>`}
+ <h3 style="font-size:26px;color:var(--green2);margin-top:12px">${i.name}</h3>
+ <div style="color:var(--gold2,#8a6d00);font-weight:700">${i.role||''}</div>
+ <p style="margin:14px 0">${i.bio||''}</p>
+ <div class="badges" style="justify-content:center"><span>📚 ${bn(courses.length)}টি কোর্স</span><span>👥 ${bn(students)} জন ছাত্র</span>${avg?`<span>⭐ ${bn(avg)} রেটিং</span>`:''}</div></div>
+ <h4 style="color:var(--green2);margin:20px 0 10px">তাঁর কোর্সসমূহ</h4>
+ ${courses.map(c=>{const cs=store.sales.filter(x=>x.courseId===c.id).length;return `<div class="admin-row" style="display:block">
+ <b style="font-size:17px">${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${c.status==='soon'?'শীঘ্রই আসছে':'ভর্তি চলছে'}</span><br>
+ <small>📚 ${c.lessons} • ${c.cat} • ${c.level}<br>💰 ফি: <b>${c.fee}</b> • 👥 ${bn(cs)} জন ছাত্র • ${ratingHtml(c.id)}${batchHtml(c)}</small>
+ ${c.desc?`<p style="margin:8px 0">${c.desc}</p>`:''}
+ ${c.syllabus?`<details><summary style="cursor:pointer;color:var(--green);font-weight:700">পাঠ্যক্রম দেখুন</summary><ul class="checks">${c.syllabus.split('\n').filter(Boolean).map(l=>`<li>${l}</li>`).join('')}</ul></details>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn small" onclick="openCourse('${c.id}')">বিস্তারিত</button>
+ ${c.status==='published'?`<button class="btn small gold" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন</button>`:''}
+ ${c.video?`<a class="btn small ghost" target="_blank" href="${c.video}">🎬 ভিডিও পাঠ</a>`:''}
+ ${c.note?`<a class="btn small ghost" target="_blank" href="${c.note}">📄 নোট</a>`:''}</div></div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো কোর্স প্রকাশিত হয়নি।</p>'}
+ <a class="btn gold" style="width:100%;margin-top:14px" target="_blank" href="https://wa.me/8801977783811?text=${encodeURIComponent('আসসালামু আলাইকুম। '+i.name+'-এর কোর্স সম্পর্কে জানতে চাই।')}">WhatsApp-এ জিজ্ঞাসা করুন</a>`;
+ $('courseModal').classList.add('on')}
+function saveProfile(myId){const i=store.instructors.find(x=>x.id===myId);if(!i)return;
+ i.name=$('pfName').value.trim()||i.name;i.role=$('pfRole').value.trim();i.bio=$('pfBio').value.trim();i.photo=$('pfPhoto').value.trim()||i.photo;
+ saveStore();renderInstructors();renderDash();toast('আপনার প্রোফাইল হালনাগাদ হয়েছে ✓')}
 function renderInstructors(){
  const ss=$('siteStats');if(ss)ss.innerHTML=`
  <div class="stat"><b>${bn(store.courses.filter(c=>c.status==='published'||c.status==='soon').length)}+</b><span>কোর্স</span></div>
@@ -785,9 +852,9 @@ function renderInstructors(){
  <div class="stat"><b>${bn(store.sales.length+store.enrollments.length)}+</b><span>শিক্ষার্থীর আবেদন ও ভর্তি</span></div>`;
  $('instGrid').innerHTML=store.instructors.filter(i=>i.status==='approved').map(i=>{
   const n=store.courses.filter(c=>c.instructor===i.id&&c.status==='published').length;
-  return `<div class="inst-card">${i.photo?`<img src="${i.photo}" alt="${i.name}">`:`<div class="avatar">${(i.name||'ع')[0]}</div>`}
+  return `<div class="inst-card" style="cursor:pointer" onclick="openProfile('${i.id}')">${i.photo?`<img src="${i.photo}" alt="${i.name}">`:`<div class="avatar">${(i.name||'ع')[0]}</div>`}
   <h3>${i.name}</h3><div class="role">${i.role||''}</div><p>${i.bio||''}</p>
-  <div class="badges" style="justify-content:center"><span>📚 ${bn(n)}টি প্রকাশিত কোর্স</span></div></div>`}).join('')+
+  <div class="badges" style="justify-content:center"><span>📚 ${bn(n)}টি প্রকাশিত কোর্স</span></div><button class="btn small ghost" style="margin-top:12px">প্রোফাইল দেখুন</button></div>`}).join('')+
   `<div class="inst-card" style="border-style:dashed"><div class="avatar">+</div><h3>আপনি হতে পারেন পরের ইন্সট্রাক্টর</h3><div class="role">আবেদন চলছে</div><p>কুরআন, আরবি, ফিকহ, সীরাত বা দ্বীনের যেকোনো বিষয়ে কোর্স চালাতে চাইলে আবেদন করুন। নিজের কোর্স নিজেই আপডেট দিতে পারবেন। অ্যাডমিনের অনুমোদনের পর নিজের কোর্স আপলোড করতে পারবেন।</p><a class="btn small gold" href="#panel" style="margin-top:12px">আবেদন করুন</a></div>`;
 }
 function showTab(t,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
@@ -913,6 +980,27 @@ function adminExtra(){
  <div style="margin-top:14px">${store.sales.slice().reverse().slice(0,20).map(x=>{const c=store.courses.find(y=>y.id===x.courseId);
   return `<div class="admin-row"><span><b>${money(x.amount)}</b> — ${c?c.title:''}<br><small>${x.student||''} • ${x.method} • ইন্সট্রাক্টর ${bn(x.share)}% (${money(x.amount*x.share/100)}) • ${new Date(x.at).toLocaleDateString('bn-BD')}</small></span></div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো সেল রেকর্ড নেই।</p>'}</div>`;
 
+ const _pv=store.payments.filter(p=>p.status==='verified'),_pp=store.payments.filter(p=>p.status==='pending');
+ const _sum=a=>a.reduce((x,p)=>x+ +p.amount,0);
+ const _methods=[...new Set(store.payments.map(p=>p.method))];
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 ছাত্রদের পেমেন্ট (${bn(_pp.length)} যাচাই বাকি)</h3>
+ <div class="stats" style="margin:10px 0">
+ <div class="stat"><b>${money(_sum(_pv))}</b><span>মোট গৃহীত (${bn(_pv.length)}টি)</span></div>
+ <div class="stat"><b>${money(_sum(_pp))}</b><span>যাচাই বাকি (${bn(_pp.length)}টি)</span></div>
+ <div class="stat"><b>${bn(store.payments.length)}</b><span>সর্বমোট পেমেন্ট</span></div>
+ <div class="stat"><b>${money(_sum(_pv)*(100-(store.paySettings.share||70))/100)}</b><span>প্ল্যাটফর্মের অংশ</span></div></div>
+ <p style="font-weight:700">মাধ্যম অনুযায়ী গৃহীত: ${_methods.map(m=>m+' '+money(_sum(_pv.filter(p=>p.method===m)))).join(' • ')||'—'}</p>
+ <button class="btn small ghost" style="margin:8px 0" onclick="exportPayments()">⬇️ সব পেমেন্টের হিসাব (CSV) ডাউনলোড</button>`+
+ (store.payments.slice().reverse().map(p=>{const c=store.courses.find(x=>x.id===p.courseId);
+  return `<div class="admin-row"><span><b>${money(p.amount)}</b> — ${c?c.title:''} <span class="status ${p.status==='verified'?'ok':''}">${p.status==='verified'?'যাচাই হয়েছে ✓':p.status==='rejected'?'বাতিল':'যাচাই বাকি'}</span><br><small>${p.name} • ${p.phone} • ${p.method}${p.from?' • প্রেরক: '+p.from:''}${p.trx?' • TrxID: <b>'+p.trx+'</b>':''} • ${new Date(p.at).toLocaleDateString('bn-BD')}</small></span>
+  ${p.status==='pending'?`<span class="row"><button class="btn small" onclick="verifyPayment('${p.id}')">✓ যাচাই করুন</button><button class="btn small ghost" onclick="rejectPayment('${p.id}')">বাতিল</button></span>`:''}</div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো পেমেন্ট আসেনি।</p>')+
+ `<h4 style="margin:18px 0 8px;color:var(--green2)">পেমেন্ট নম্বর সেটিং</h4>
+ <div class="grid2"><div class="field"><label>বিকাশ নম্বর</label><input id="psBkash" value="${store.paySettings.bkash||''}"></div>
+ <div class="field"><label>নগদ নম্বর</label><input id="psNagad" value="${store.paySettings.nagad||''}"></div></div>
+ <div class="grid2"><div class="field"><label>রকেট নম্বর</label><input id="psRocket" value="${store.paySettings.rocket||''}"></div>
+ <div class="field"><label>ব্যাংক তথ্য</label><input id="psBank" value="${store.paySettings.bank||''}" placeholder="ব্যাংক, হিসাব নম্বর"></div></div>
+ <div class="field"><label>ইন্সট্রাক্টরের অংশ (%)</label><input id="psShare" type="number" min="0" max="100" value="${store.paySettings.share||70}"></div>
+ <button class="btn ghost" onclick="savePaySettings()">পেমেন্ট সেটিং সংরক্ষণ করুন</button>`;
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🛟 সাপোর্ট টিকিট (${bn(store.support.length)})</h3>`+supportRows(store.support);
 
  const bal=income-expense;
@@ -949,7 +1037,22 @@ function instructorExtra(myId){
  const earned=mySales.reduce((a,x)=>a+ +x.amount*(+x.share||0)/100,0);
  const myTickets=store.support.filter(t=>myCourses.some(c=>c.title===t.course));
  const myAsg=store.assignments.filter(a=>myCourses.some(c=>c.id===a.courseId));
- return `<h3 style="margin:22px 0 10px;color:var(--green2)">📝 আমার কোর্সের অ্যাসাইনমেন্ট (${bn(myAsg.length)})</h3>`+assignmentRows(myAsg)+
+ const me=store.instructors.find(x=>x.id===myId)||{};
+ const profileForm=`<h3 style="margin:22px 0 10px;color:var(--green2)">👤 আমার প্রোফাইল</h3>
+ <div class="grid2"><div class="field"><label>নাম</label><input id="pfName" value="${(me.name||'').replace(/"/g,'&quot;')}"></div>
+ <div class="field"><label>পদবি / পরিচয়</label><input id="pfRole" value="${(me.role||'').replace(/"/g,'&quot;')}"></div></div>
+ <div class="field"><label>সংক্ষিপ্ত জীবনী</label><textarea id="pfBio" rows="3">${me.bio||''}</textarea></div>
+ <div class="field"><label>ছবির লিংক (URL)</label><input id="pfPhoto" value="${me.photo||''}" placeholder="https://..."></div>
+ <div class="row"><button class="btn ghost" onclick="saveProfile('${myId}')">প্রোফাইল সংরক্ষণ করুন</button>
+ <button class="btn small" onclick="openProfile('${myId}')">আমার প্রোফাইল দেখুন</button></div>`;
+ const myPayments=(store.payments||[]).filter(p=>myCourses.some(c=>c.id===p.courseId));
+ const myStudents=myPayments.filter(p=>p.status==='verified');
+ return profileForm+`<h3 style="margin:22px 0 10px;color:var(--green2)">💳 আমার কোর্সের পেমেন্ট (${bn(myPayments.filter(p=>p.status==='pending').length)} যাচাই বাকি)</h3>`+
+ (myPayments.slice().reverse().map(p=>{const c=store.courses.find(x=>x.id===p.courseId);
+  return `<div class="admin-row"><span><b>${money(p.amount)}</b> — ${c?c.title:''} <span class="status ${p.status==='verified'?'ok':''}">${p.status==='verified'?'ভর্তি হয়েছে ✓':p.status==='rejected'?'বাতিল':'যাচাই বাকি'}</span><br><small>${p.name} • ${p.phone} • ${p.method}${p.trx?' • TrxID: <b>'+p.trx+'</b>':''}</small></span>
+  ${p.status==='pending'?`<span class="row"><button class="btn small" onclick="verifyPayment('${p.id}')">✓ যাচাই করে কোর্সে যোগ করুন</button><button class="btn small ghost" onclick="rejectPayment('${p.id}')">বাতিল</button></span>`:''}</div>`}).join('')||'<p style="color:var(--mut)">আপনার কোর্সে এখনো কোনো পেমেন্ট আসেনি।</p>')+
+ `<p style="font-weight:700;margin-top:10px">👥 আমার কোর্সে ভর্তি ছাত্র: ${bn(myStudents.length)} জন • 💰 মোট গৃহীত: ${money(myStudents.reduce((a,p)=>a+ +p.amount,0))} • যাচাই বাকি: ${money(myPayments.filter(p=>p.status==='pending').reduce((a,p)=>a+ +p.amount,0))}</p>`+
+ `<h3 style="margin:22px 0 10px;color:var(--green2)">📝 আমার কোর্সের অ্যাসাইনমেন্ট (${bn(myAsg.length)})</h3>`+assignmentRows(myAsg)+
  `<h3 style="margin:22px 0 10px;color:var(--green2)">💰 আমার সেল ও আয়</h3>
  <p style="font-weight:700">মোট সেল: ${bn(mySales.length)}টি • ${money(mySales.reduce((a,x)=>a+ +x.amount,0))} • আমার পাওনা: ${money(earned)}</p>
  <h3 style="margin:18px 0 10px;color:var(--green2)">🛟 আমার কোর্সের সাপোর্ট (${bn(myTickets.length)})</h3>`+supportRows(myTickets)}
